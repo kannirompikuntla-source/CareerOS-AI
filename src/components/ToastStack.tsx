@@ -59,7 +59,7 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
 export function ToastStack() {
   const { toasts, dismissToast } = useCareer();
   return (
-    <div className="no-print pointer-events-none fixed bottom-24 right-4 z-[60] flex flex-col gap-2 md:right-6" aria-live="polite">
+    <div className="no-print pointer-events-none fixed bottom-24 right-4 z-[60] flex flex-col gap-2 md:right-6" role="region" aria-label="Notifications" aria-live="polite" aria-relevant="additions">
       {toasts.map((toast) => (
         <ToastCard key={toast.id} toast={toast} onDismiss={dismissToast} />
       ))}

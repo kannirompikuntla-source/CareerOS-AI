@@ -72,15 +72,15 @@ export function Discover() {
               <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-white/[0.06] bg-ink-950/40 p-2.5 text-center">
                 <div>
                   <p className="font-mono text-[13px] font-semibold text-white tabular-nums">{role.demand}</p>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-600">demand</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-400">demand</p>
                 </div>
                 <div>
                   <p className="font-mono text-[13px] font-semibold text-brand-300 tabular-nums">+{role.growth}%</p>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-600">yoy</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-400">yoy</p>
                 </div>
                 <div>
                   <p className="font-mono text-[13px] font-semibold text-white tabular-nums">{role.openings.toLocaleString('en-IN')}</p>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-600">open</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-400">open</p>
                 </div>
               </div>
 
@@ -98,7 +98,7 @@ export function Discover() {
                     {skillName(skill.skillId)}
                   </span>
                 ))}
-                <span className="px-1 py-0.5 font-mono text-[10.5px] text-zinc-600">+{role.skills.length - 4}</span>
+                <span className="px-1 py-0.5 font-mono text-[10.5px] text-zinc-400">+{role.skills.length - 4}</span>
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
@@ -138,7 +138,7 @@ export function Discover() {
                 ))}
             </div>
           </div>
-          <p className="mt-5 border-t border-white/[0.06] pt-3 font-mono text-[10px] leading-relaxed text-zinc-600">
+          <p className="mt-5 border-t border-white/[0.06] pt-3 font-mono text-[10px] leading-relaxed text-zinc-400">
             signal sources · public job feeds, developer surveys, curated hackathon participation
           </p>
         </article>
@@ -189,7 +189,7 @@ export function Discover() {
                       className="mt-2 w-full accent-brand-500"
                       aria-label={`Self-rated ${skillName(entry.skillId)}`}
                     />
-                    <div className="flex justify-between font-mono text-[10px] text-zinc-600">
+                    <div className="flex justify-between font-mono text-[10px] text-zinc-400">
                       <span>0</span>
                       <span className="text-zinc-400">self-rating {value}</span>
                       <span>100</span>

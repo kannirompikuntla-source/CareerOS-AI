@@ -89,7 +89,7 @@ export function Build() {
                   </div>
                   <div className="text-right">
                     <p className="font-mono text-lg font-semibold text-brand-300">+{brief.impact}</p>
-                    <p className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-600">impact</p>
+                    <p className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">impact</p>
                   </div>
                 </div>
 
@@ -99,13 +99,13 @@ export function Build() {
                       {skillName(skillId)}
                     </span>
                   ))}
-                  <span className="flex items-center gap-1 px-1 py-0.5 font-mono text-[10.5px] text-zinc-600">
+                  <span className="flex items-center gap-1 px-1 py-0.5 font-mono text-[10.5px] text-zinc-400">
                     <Icon name="clock" size={10} /> ~{brief.hours}h
                   </span>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
-                  <span className="truncate font-mono text-[10px] text-zinc-600">{brief.requirements.length} requirements · {brief.stretch.length} stretch goals</span>
+                  <span className="truncate font-mono text-[10px] text-zinc-400">{brief.requirements.length} requirements · {brief.stretch.length} stretch goals</span>
                   <Button size="sm" variant={isShipped ? 'secondary' : 'primary'} onClick={() => openModal(brief)} icon={isShipped ? 'external' : 'plus'}>
                     {isShipped ? 'Update submission' : 'Open brief'}
                   </Button>
@@ -145,7 +145,7 @@ export function Build() {
                             <Icon name="external" size={11} /> live demo
                           </a>
                         ) : null}
-                        <span className="ml-auto font-mono text-[9.5px] text-zinc-600">{new Date(project.submittedAt).toLocaleDateString()}</span>
+                        <span className="ml-auto font-mono text-[9.5px] text-zinc-400">{new Date(project.submittedAt).toLocaleDateString()}</span>
                       </div>
                     </li>
                   );
@@ -229,7 +229,7 @@ export function Build() {
               <ul className="space-y-1">
                 {openBrief.stretch.map((goal) => (
                   <li key={goal} className="flex gap-2 text-[12px] text-zinc-500">
-                    <Icon name="plus" size={12} className="mt-0.5 shrink-0 text-zinc-600" />
+                    <Icon name="plus" size={12} className="mt-0.5 shrink-0 text-zinc-400" />
                     {goal}
                   </li>
                 ))}
@@ -250,12 +250,12 @@ export function Build() {
                     setError(null);
                   }}
                   placeholder="https://github.com/you/project"
-                  className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 font-mono text-[12px] text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500/50 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 font-mono text-[12px] text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-none"
                 />
               </div>
               <div>
                 <label htmlFor="demo-url" className="mb-1 block text-[11.5px] text-zinc-400">
-                  Live demo URL <span className="text-zinc-600">(optional)</span>
+                  Live demo URL <span className="text-zinc-400">(optional)</span>
                 </label>
                 <input
                   id="demo-url"
@@ -265,7 +265,7 @@ export function Build() {
                     setError(null);
                   }}
                   placeholder="https://project.vercel.app"
-                  className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 font-mono text-[12px] text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500/50 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 font-mono text-[12px] text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-none"
                 />
               </div>
               <div>
@@ -279,7 +279,7 @@ export function Build() {
                   rows={3}
                   maxLength={800}
                   placeholder="How it works, what you traded off, what you would do next…"
-                  className="w-full resize-none rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-[12px] text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500/50 focus:outline-none"
+                  className="w-full resize-none rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-[12px] text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-none"
                 />
               </div>
               {error ? (

@@ -241,19 +241,55 @@ export function CareerProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  // Persist with a fresh integrity checksum on every change.
-  useEffect(() => {
+  /**
+   * Debounced persistence: bursts of updates (typing a profile name, dragging a
+   * range slider) collapse into a single checksum + JSON write.
+   */
+  const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingState = useRef<CareerState | null>(null);
+
+  const persistNow = useCallback((snapshot: CareerState) => {
     try {
       const envelope: PersistedEnvelope = {
-        data: state,
-        checksum: generateStateChecksum(state),
+        data: snapshot,
+        checksum: generateStateChecksum(snapshot),
         savedAt: nowIso(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
     } catch {
       /* storage may be unavailable (private mode); the app keeps working in memory */
     }
-  }, [state]);
+  }, []);
+
+  useEffect(() => {
+    pendingState.current = state;
+    if (persistTimer.current) clearTimeout(persistTimer.current);
+    persistTimer.current = setTimeout(() => {
+      persistTimer.current = null;
+      if (pendingState.current) persistNow(pendingState.current);
+    }, 250);
+  }, [state, persistNow]);
+
+  // Never lose the last edit: flush on tab hide, page unload and unmount.
+  useEffect(() => {
+    const flush = () => {
+      if (persistTimer.current) {
+        clearTimeout(persistTimer.current);
+        persistTimer.current = null;
+      }
+      if (pendingState.current) persistNow(pendingState.current);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('beforeunload', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('beforeunload', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+      flush();
+    };
+  }, [persistNow]);
 
   const pushToasts = useCallback((incoming: Toast[]) => {
     if (incoming.length === 0) return;

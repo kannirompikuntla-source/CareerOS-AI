@@ -64,7 +64,7 @@ export function Opportunities() {
             {option}
           </button>
         ))}
-        <span className="ml-auto font-mono text-[10.5px] text-zinc-600">
+        <span className="ml-auto font-mono text-[10.5px] text-zinc-400">
           {state.targetRoleId ? 'weighted by your readiness' : 'pick a target role for sharper matches'}
         </span>
       </div>
@@ -92,7 +92,7 @@ export function Opportunities() {
                   <p className={cn('font-mono text-lg font-semibold', match.score >= 70 ? 'text-brand-300' : match.score >= 40 ? 'text-amber-glow' : 'text-zinc-500')}>
                     {match.score}%
                   </p>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-600">match</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-zinc-400">match</p>
                 </div>
               </div>
 
@@ -114,7 +114,7 @@ export function Opportunities() {
                     </span>
                   );
                 })}
-                <span className="px-1 py-0.5 font-mono text-[10px] text-zinc-600">min {opportunity.minProficiency}</span>
+                <span className="px-1 py-0.5 font-mono text-[10px] text-zinc-400">min {opportunity.minProficiency}</span>
               </div>
 
               <div className="mt-3">
@@ -162,7 +162,7 @@ export function Opportunities() {
           {[0, 40, 70].map((threshold) => (
             <div key={threshold} className="text-center">
               <p className="font-mono text-sm font-semibold text-white">{ranked.filter((entry) => entry.match.score >= threshold).length}</p>
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-600">≥{threshold}%</p>
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">≥{threshold}%</p>
             </div>
           ))}
         </div>

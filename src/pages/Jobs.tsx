@@ -129,14 +129,14 @@ export function Jobs() {
 
                   <div className="w-full shrink-0 sm:w-[150px]">
                     <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-600">fit</span>
+                      <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">fit</span>
                       <span className={cn('font-mono text-2xl font-semibold', fit.fit >= 70 ? 'text-brand-300' : fit.fit >= 40 ? 'text-amber-glow' : 'text-zinc-500')}>
                         {fit.fit}%
                       </span>
                     </div>
                     <ProgressBar value={fit.fit} className="mt-1" height="h-1" tone={fit.fit >= 70 ? 'brand' : 'violet'} />
                     <p className="mt-2 font-mono text-[10px] text-zinc-500">{job.stipend}</p>
-                    <p className="font-mono text-[9.5px] text-zinc-600">posted {job.posted}</p>
+                    <p className="font-mono text-[9.5px] text-zinc-400">posted {job.posted}</p>
                     <Button
                       size="sm"
                       className="mt-2 w-full"
@@ -196,7 +196,7 @@ export function Jobs() {
                 <span className="font-mono text-brand-300">live</span>
               </li>
             </ul>
-            <p className="mt-3 border-t border-white/[0.06] pt-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-600">
+            <p className="mt-3 border-t border-white/[0.06] pt-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">
               target · {role ? role.shortName : 'select a role'} · readiness {readiness.overall}%
             </p>
           </Card>

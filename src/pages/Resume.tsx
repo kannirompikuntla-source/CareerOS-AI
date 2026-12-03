@@ -179,7 +179,7 @@ export function Resume() {
         </footer>
       </article>
 
-      <p className="no-print text-center font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-600">
+      <p className="no-print text-center font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
         tip · every change in any module updates this document instantly
       </p>
 

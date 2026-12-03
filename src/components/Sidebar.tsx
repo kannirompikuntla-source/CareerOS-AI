@@ -30,6 +30,7 @@ export function Sidebar({ mobileOpen, onNavigate }: { mobileOpen: boolean; onNav
         <div className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm md:hidden" onClick={onNavigate} aria-hidden="true" />
       ) : null}
       <aside
+        aria-label="CareerOS navigation"
         className={cn(
           'no-print fixed inset-y-0 left-0 z-40 flex w-[258px] flex-col border-r border-white/[0.07] bg-ink-900/95 backdrop-blur-xl transition-transform duration-300 md:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
@@ -59,12 +60,12 @@ export function Sidebar({ mobileOpen, onNavigate }: { mobileOpen: boolean; onNav
           >
             <Icon name="activity" size={16} />
             <span className="flex-1">Overview</span>
-            <span className="font-mono text-[10px] text-zinc-600">{done} actions</span>
+            <span className="font-mono text-[10px] text-zinc-500">{done} actions</span>
           </NavLink>
         </div>
 
         <p className="label-mono px-5 pb-2 pt-5">8 building blocks</p>
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4">
+        <nav aria-label="Primary Navigation" className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4">
           {PILLARS.map((item) => {
             const score = scoreFor(item.id);
             return (
@@ -72,6 +73,7 @@ export function Sidebar({ mobileOpen, onNavigate }: { mobileOpen: boolean; onNav
                 key={item.id}
                 to={item.to}
                 onClick={onNavigate}
+                aria-label={item.label}
                 className={({ isActive }) =>
                   cn(
                     'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors',
@@ -86,7 +88,7 @@ export function Sidebar({ mobileOpen, onNavigate }: { mobileOpen: boolean; onNav
                     ) : null}
                     <Icon name={item.icon} size={16} className={isActive ? 'text-brand-300' : 'text-zinc-500 group-hover:text-zinc-300'} />
                     <span className="flex-1 truncate">{item.label}</span>
-                    <span className="font-mono text-[10px] tabular-nums text-zinc-600 group-hover:text-zinc-400">
+                    <span aria-hidden="true" className="font-mono text-[10px] tabular-nums text-zinc-500 group-hover:text-zinc-300">
                       {score > 0 ? `${score}%` : '—'}
                     </span>
                   </>
@@ -107,7 +109,7 @@ export function Sidebar({ mobileOpen, onNavigate }: { mobileOpen: boolean; onNav
               {state.targetRoleId ? readiness.band : 'Pick a target role to begin'}
             </p>
           </div>
-          <p className="mt-3 px-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-600">
+          <p className="mt-3 px-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-500">
             Build with AI · Google for Developers
           </p>
         </div>

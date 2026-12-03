@@ -138,7 +138,7 @@ export function Dashboard() {
         <section className="panel p-5">
           <div className="flex items-center justify-between">
             <p className="label-mono">Pillar health</p>
-            <span className="font-mono text-[10px] text-zinc-600">live</span>
+            <span className="font-mono text-[10px] text-zinc-400">live</span>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {PILLARS.map((pillar) => {
@@ -224,7 +224,7 @@ export function Dashboard() {
             </p>
           )}
           <div className="mt-auto flex items-center justify-between border-t border-white/[0.06] pt-3">
-            <span className="font-mono text-[10px] text-zinc-600">
+            <span className="font-mono text-[10px] text-zinc-400">
               {Object.keys(state.verifiedSkills).length} verified · {state.projects.length} shipped
             </span>
             <button
@@ -238,7 +238,7 @@ export function Dashboard() {
       </div>
 
       {state.targetRoleId && gaps.length > 0 ? (
-        <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-600">
+        <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
           largest gap · {skillName(gaps[0].skillId)} · fixes itself the moment you verify the next checkpoint
         </p>
       ) : null}

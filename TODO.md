@@ -1,6 +1,6 @@
 # CareerOS — delivery checklist
 
-Status: all outcomes delivered. Evidence: `pnpm exec tsc -p tsconfig.app.json --noEmit` clean, `pnpm test` 24/24 passing, `pnpm build` succeeds, dev server HTTP 200 with strict CSP and route manifest.
+Status: all outcomes delivered. Evidence: `pnpm exec tsc -p tsconfig.app.json --noEmit` clean, `pnpm test` 40/40 passing, `pnpm build` succeeds, dev server HTTP 200 with strict CSP and route manifest.
 
 ## [x] Unified reactive architecture
 - [x] `src/store/CareerStore.tsx` centralized reactive store backed by `localStorage`.
@@ -69,10 +69,14 @@ Status: all outcomes delivered. Evidence: `pnpm exec tsc -p tsconfig.app.json --
 - [x] "System Health & Security" pill in the top bar opens the diagnostics drawer.
 - [x] Active controls: XSS Sanitizer, Prompt-Injection Shield, live checksum (with re-verify), PII masking.
 - [x] Interactive "Simulate Attack (XSS / Prompt Injection)" sandbox with live results and audit log.
-- [x] Automated test report: 24/24 passing · Deterministic Engine Verified.
+- [x] Automated test report: 40/40 passing · Deterministic Engine Verified.
 
 ## [x] Visual & UX standards
 - [x] Developer-grade dark UI inspired by Linear, Vercel and Material Design 3.
 - [x] Responsive sidebar navigation across all 8 building blocks (mobile drawer).
 - [x] Real-time cross-pillar toast notifications on every unlocking action.
 - [x] Zero TypeScript or test errors.
+
+## Quality upgrade (v1.1)
+
+Accessibility (skip link, landmarks, aria-current, focus traps, Escape, labelled forms, live regions), efficiency (route-level React.lazy, memoised scoring, debounced persistence), security headers and dependency upgrades (React Router 7, Vite 8, Vitest 5 — `pnpm audit` clean), 40 passing tests and a six-pillar quality audit in the Trust Center. See README for details.

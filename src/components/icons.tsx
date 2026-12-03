@@ -53,9 +53,11 @@ export type IconName = keyof typeof paths;
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: string;
   size?: number;
+  /** When provided, the icon becomes a labelled image instead of decorative. */
+  label?: string;
 }
 
-export function Icon({ name, size = 18, className, ...rest }: IconProps) {
+export function Icon({ name, size = 18, className, label, ...rest }: IconProps) {
   const segments = paths[name] ?? paths['chevron-right'];
   return (
     <svg
@@ -68,9 +70,13 @@ export function Icon({ name, size = 18, className, ...rest }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      focusable="false"
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
       {...rest}
     >
+      {label ? <title>{label}</title> : null}
       {segments.map((d, index) => (
         <path key={index} d={d} />
       ))}

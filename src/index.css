@@ -84,7 +84,7 @@
 }
 
 @utility label-mono {
-  @apply font-mono text-[10.5px] uppercase tracking-[0.16em] text-zinc-500;
+  @apply font-mono text-[10.5px] uppercase tracking-[0.16em] text-zinc-400;
 }
 
 @utility grid-bg {
@@ -154,4 +154,21 @@
     border: none !important;
     box-shadow: none !important;
   }
+}
+
+
+/* Visible keyboard focus for every interactive element, even ones without Tailwind ring utilities. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 2px;
+}
+
+/* Visible keyboard focus for every native form control. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 1px;
+  border-color: rgba(61, 220, 151, 0.6);
 }

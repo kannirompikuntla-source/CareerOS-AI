@@ -150,8 +150,26 @@ export const bandFor = (overall: number): ReadinessBand => {
   return 'Explorer';
 };
 
+/**
+ * State objects are treated as immutable snapshots, so results can be cached
+ * per snapshot (and per hypothetical role) without ever going stale.
+ */
+const readinessCache = new WeakMap<CareerState, Map<string, Readiness>>();
+
 /** Pure, deterministic readiness computation — the single source of truth for every score in CareerOS. */
 export const computeReadiness = (state: CareerState, roleId: string | null = state.targetRoleId): Readiness => {
+  const cacheKey = roleId ?? '__none__';
+  const cached = readinessCache.get(state)?.get(cacheKey);
+  if (cached) return cached;
+
+  const result = calculateReadiness(state, roleId);
+  const bucket = readinessCache.get(state) ?? new Map<string, Readiness>();
+  bucket.set(cacheKey, result);
+  readinessCache.set(state, bucket);
+  return result;
+};
+
+const calculateReadiness = (state: CareerState, roleId: string | null): Readiness => {
   const role = getRole(roleId);
   const gaps = computeSkillGaps(state, roleId);
 

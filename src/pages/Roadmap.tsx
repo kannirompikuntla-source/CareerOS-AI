@@ -64,12 +64,12 @@ export function Roadmap() {
                         ? 'border-brand-500/50 bg-brand-500/15 text-brand-300'
                         : active
                           ? 'border-brand-400 bg-brand-500 text-ink-950'
-                          : 'border-white/10 bg-white/[0.03] text-zinc-600',
+                          : 'border-white/10 bg-white/[0.03] text-zinc-400',
                     )}
                   >
                     {done ? <Icon name="check" size={12} /> : milestone.sprint}
                   </span>
-                  <span className={cn('hidden whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.08em] sm:block', active ? 'text-brand-300' : 'text-zinc-600')}>
+                  <span className={cn('hidden whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.08em] sm:block', active ? 'text-brand-300' : 'text-zinc-400')}>
                     {milestone.stage}
                   </span>
                 </div>
@@ -114,7 +114,7 @@ export function Roadmap() {
                     <Pill tone={done ? 'brand' : unlocked ? 'neutral' : 'amber'}>
                       {done ? 'completed' : unlocked ? 'open' : 'locked'}
                     </Pill>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-600">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-400">
                       sprint {milestone.sprint} · {milestone.stage}
                     </span>
                   </div>
@@ -160,7 +160,7 @@ export function Roadmap() {
                   </div>
 
                   <p className="mt-3 flex items-start gap-1.5 text-[11.5px] text-zinc-500">
-                    <Icon name="shield-check" size={12} className="mt-0.5 shrink-0 text-zinc-600" />
+                    <Icon name="shield-check" size={12} className="mt-0.5 shrink-0 text-zinc-400" />
                     <span>Evidence required: {milestone.evidence}</span>
                   </p>
                 </div>

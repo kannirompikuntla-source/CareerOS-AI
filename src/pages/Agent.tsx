@@ -71,7 +71,7 @@ export function Agent() {
                 const [key, ...rest] = line.split('=');
                 return (
                   <div key={key} className="flex gap-2 font-mono text-[10.5px]">
-                    <span className="w-28 shrink-0 text-zinc-600">{key}</span>
+                    <span className="w-28 shrink-0 text-zinc-400">{key}</span>
                     <span className="truncate text-zinc-300">{rest.join('=')}</span>
                   </div>
                 );
@@ -115,7 +115,7 @@ export function Agent() {
             </p>
             <div className="mt-3 max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {state.securityLog.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-white/10 p-3 text-center text-[11px] text-zinc-600">No security events recorded.</p>
+                <p className="rounded-lg border border-dashed border-white/10 p-3 text-center text-[11px] text-zinc-400">No security events recorded.</p>
               ) : (
                 state.securityLog.slice(0, 10).map((event) => (
                   <div key={event.id} className="rounded-lg border border-white/[0.06] bg-ink-950/40 px-2.5 py-2">
@@ -130,7 +130,7 @@ export function Agent() {
                       </span>
                       <span className="truncate text-[11px] text-zinc-300">{event.detail}</span>
                     </div>
-                    <p className="mt-0.5 font-mono text-[9px] text-zinc-600">{new Date(event.timestamp).toLocaleTimeString()} · {event.source}</p>
+                    <p className="mt-0.5 font-mono text-[9px] text-zinc-400">{new Date(event.timestamp).toLocaleTimeString()} · {event.source}</p>
                   </div>
                 ))
               )}

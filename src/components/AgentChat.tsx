@@ -54,15 +54,15 @@ export function AgentChat({ compact = false }: { compact?: boolean }) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
         <Pill tone="violet">{hasKey ? 'Gemini live' : 'Deterministic engine'}</Pill>
-        <span className="font-mono text-[10.5px] text-zinc-500">readiness {readiness.overall}%</span>
-        <span className="text-zinc-700">·</span>
-        <span className="truncate font-mono text-[10.5px] text-zinc-500">
+        <span className="font-mono text-[10.5px] text-zinc-400">readiness {readiness.overall}%</span>
+        <span className="text-zinc-500">·</span>
+        <span className="truncate font-mono text-[10.5px] text-zinc-400">
           {readiness.nextMilestone ? `stage · ${readiness.nextMilestone.title}` : role ? 'all sprints complete' : 'no target role'}
         </span>
-        <span className="ml-auto font-mono text-[10.5px] text-zinc-500">{state.projects.length} projects</span>
+        <span className="ml-auto font-mono text-[10.5px] text-zinc-400">{state.projects.length} projects</span>
       </div>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} role="log" aria-label="Agent conversation" aria-busy={agentBusy} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {state.agentMessages.map((message) => (
           <div key={message.id} className={cn('flex gap-2.5', message.role === 'user' ? 'flex-row-reverse' : '')}>
             {message.role === 'agent' ? (
@@ -99,7 +99,7 @@ export function AgentChat({ compact = false }: { compact?: boolean }) {
                 </div>
               ) : null}
               {message.role === 'agent' ? (
-                <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-600">
+                <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">
                   {message.source === 'guardrail' ? 'guardrail · blocked' : message.source === 'gemini' ? 'gemini · live' : 'deterministic engine'}
                 </p>
               ) : null}
@@ -110,7 +110,8 @@ export function AgentChat({ compact = false }: { compact?: boolean }) {
           <div className="flex gap-2.5">
             <AgentAvatar small />
             <div className="rounded-xl border border-white/[0.07] bg-ink-850/80 px-3.5 py-3">
-              <span className="flex gap-1">
+              <span className="sr-only">Agent is thinking</span>
+              <span className="flex gap-1" aria-hidden="true">
                 {[0, 1, 2].map((dot) => (
                   <span
                     key={dot}
@@ -131,7 +132,7 @@ export function AgentChat({ compact = false }: { compact?: boolean }) {
               <button
                 key={prompt}
                 onClick={() => setDraft(prompt)}
-                className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-200"
+                className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-zinc-300 transition-colors hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
               >
                 {prompt}
               </button>
@@ -146,7 +147,7 @@ export function AgentChat({ compact = false }: { compact?: boolean }) {
             rows={compact ? 1 : 2}
             placeholder="Ask what to do next…"
             aria-label="Message the career agent"
-            className="max-h-32 min-h-[38px] flex-1 resize-none rounded-lg border border-white/10 bg-ink-950/70 px-3 py-2.5 text-[12.5px] text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500/50 focus:outline-none"
+            className="max-h-32 min-h-[38px] flex-1 resize-none rounded-lg border border-white/10 bg-ink-950/70 px-3 py-2.5 text-[12.5px] text-zinc-100 placeholder:text-zinc-500 focus:border-brand-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
           />
           <button
             type="submit"
@@ -157,7 +158,7 @@ export function AgentChat({ compact = false }: { compact?: boolean }) {
             <Icon name="send" size={15} />
           </button>
         </form>
-        <p className="mt-2 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-600">
+        <p className="mt-2 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">
           <Icon name="shield" size={10} />
           Every message passes the prompt-injection shield first
         </p>

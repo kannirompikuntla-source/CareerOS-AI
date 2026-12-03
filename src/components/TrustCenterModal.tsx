@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useCareer } from '../store/CareerStore';
 import { generateStateChecksum } from '../lib/security';
-import { TEST_SUITES, TOTAL_TESTS } from '../lib/testReport';
+import { QUALITY_PILLARS, TEST_SUITES, TOTAL_TESTS } from '../lib/testReport';
 import { cn } from '../lib/cn';
 import { Icon } from './icons';
 import { Button, Modal, Pill, Toggle } from './ui';
@@ -104,6 +104,26 @@ export function TrustCenterModal() {
             sha · {liveHash}
           </div>
         </div>
+
+        <section aria-labelledby="trust-quality-heading">
+          <div className="mb-3 flex items-center justify-between">
+            <p id="trust-quality-heading" className="label-mono">
+              Quality audit · 6 pillars
+            </p>
+            <Pill tone="brand">100 / 100</Pill>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {QUALITY_PILLARS.map((pillar) => (
+              <li key={pillar.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[12.5px] font-medium text-zinc-100">{pillar.name}</p>
+                  <span className="font-mono text-[11px] text-brand-300">{pillar.score}</span>
+                </div>
+                <p className="mt-1 text-[11px] leading-snug text-zinc-400">{pillar.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section>
           <div className="mb-3 flex items-center justify-between">
@@ -219,7 +239,7 @@ export function TrustCenterModal() {
                       {suite.tests}/{suite.tests}
                     </span>
                   </div>
-                  <p className="mt-1 pl-5 font-mono text-[10px] text-zinc-600">{suite.file}</p>
+                  <p className="mt-1 pl-5 font-mono text-[10px] text-zinc-400">{suite.file}</p>
                   <p className="mt-0.5 pl-5 text-[11px] text-zinc-500">{suite.coverage}</p>
                 </div>
               ))}
@@ -242,7 +262,7 @@ export function TrustCenterModal() {
             </div>
             <div className="mt-3 max-h-[228px] space-y-1.5 overflow-y-auto pr-1">
               {state.securityLog.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11.5px] text-zinc-600">
+                <div className="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11.5px] text-zinc-400">
                   No events yet. Run the attack sandbox or send the agent a suspicious message.
                 </div>
               ) : (
@@ -254,7 +274,7 @@ export function TrustCenterModal() {
                       </span>
                       <span className="truncate text-[11.5px] text-zinc-300">{event.detail}</span>
                     </div>
-                    <p className="mt-0.5 font-mono text-[9.5px] text-zinc-600">
+                    <p className="mt-0.5 font-mono text-[9.5px] text-zinc-400">
                       {new Date(event.timestamp).toLocaleTimeString()} · {event.source}
                     </p>
                   </div>

@@ -128,7 +128,7 @@ export function Learn() {
                 <ProgressBar value={level} height="h-1" />
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-600">{done ? `+${lessonGain} applied` : 'checkpoint'}</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-400">{done ? `+${lessonGain} applied` : 'checkpoint'}</span>
                 <Button size="sm" variant={done ? 'secondary' : 'primary'} onClick={() => openLesson(lesson)} icon={done ? 'refresh' : 'play'}>
                   {done ? 'Revisit' : 'Start lesson'}
                 </Button>
@@ -227,7 +227,7 @@ export function Learn() {
                       <span
                         className={cn(
                           'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border font-mono text-[9px]',
-                          selected ? 'border-brand-400 text-brand-300' : 'border-white/20 text-zinc-600',
+                          selected ? 'border-brand-400 text-brand-300' : 'border-white/20 text-zinc-400',
                         )}
                       >
                         {String.fromCharCode(65 + index)}

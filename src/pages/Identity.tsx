@@ -83,7 +83,7 @@ export function Identity() {
         <Card>
           <div className="flex items-center justify-between">
             <p className="label-mono">Profile source of truth</p>
-            <span className="font-mono text-[10px] text-zinc-600">{dirty ? 'unsaved changes' : 'synced'}</span>
+            <span className="font-mono text-[10px] text-zinc-400">{dirty ? 'unsaved changes' : 'synced'}</span>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {fields.map((field) => (
@@ -97,7 +97,7 @@ export function Identity() {
                   value={draft[field.key]}
                   placeholder={field.placeholder}
                   onChange={(event) => setDraft({ ...draft, [field.key]: event.target.value })}
-                  className="w-full rounded-lg border border-white/10 bg-ink-950/70 px-3 py-2 text-[12.5px] text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500/50 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-ink-950/70 px-3 py-2 text-[12.5px] text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-none"
                 />
               </div>
             ))}
@@ -111,13 +111,13 @@ export function Identity() {
                 rows={3}
                 maxLength={800}
                 onChange={(event) => setDraft({ ...draft, bio: event.target.value })}
-                className="w-full resize-none rounded-lg border border-white/10 bg-ink-950/70 px-3 py-2 text-[12.5px] text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500/50 focus:outline-none"
+                className="w-full resize-none rounded-lg border border-white/10 bg-ink-950/70 px-3 py-2 text-[12.5px] text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-[10px] text-zinc-600">all fields sanitised · markup stripped on save</p>
+            <p className="font-mono text-[10px] text-zinc-400">all fields sanitised · markup stripped on save</p>
             <Button size="sm" onClick={save} disabled={!dirty} icon={saved ? 'check' : undefined}>
               {saved ? 'Saved' : 'Save profile'}
             </Button>
@@ -245,7 +245,7 @@ export function Identity() {
               <Link to="/resume" className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-300 hover:text-brand-200">
                 Preview resume <Icon name="arrow-right" size={12} />
               </Link>
-              <span className="ml-auto font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-600">
+              <span className="ml-auto font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">
                 {state.privacyMode ? 'pii masked' : 'pii visible'}
               </span>
             </div>

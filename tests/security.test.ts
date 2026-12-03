@@ -142,4 +142,19 @@ describe('PII masking and state hardening', () => {
     expect(safe.projects[0].demoUrl).toBe('https://ok.example/');
     expect(safe.projects[0].notes).toBe('notes');
   });
+
+  it('drops unknown role identifiers during hydration instead of trusting them', () => {
+    const base = createInitialState();
+    const forged = { ...base, targetRoleId: 'not-a-real-role' } as typeof base;
+    const safe = sanitizeCareerState(forged, base);
+    expect(safe.targetRoleId).toBeNull();
+  });
+
+  it('produces stable checksums for equal payloads and different ones after tampering', () => {
+    const base = createInitialState();
+    const clone = JSON.parse(JSON.stringify(base)) as typeof base;
+    expect(generateStateChecksum(clone)).toBe(generateStateChecksum(base));
+    const tampered = { ...base, verifiedSkills: { typescript: 100 } };
+    expect(generateStateChecksum(tampered)).not.toBe(generateStateChecksum(base));
+  });
 });

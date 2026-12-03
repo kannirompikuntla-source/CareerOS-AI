@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../src/store/CareerStore';
 import {
+  computePillarScores,
   computeReadiness,
   computeSkillGaps,
   jobFit,
@@ -187,5 +188,37 @@ describe('deterministic readiness engine', () => {
     });
     expect(nextBestAction(afterFirstMilestone).route).toBe(`/learn?lesson=${roadmap[1].lessonIds[0]}`);
     expect(BRIEF_MAP['rag-study-buddy']).toBeDefined();
+  });
+
+  it('scores all eight pillars and raises only the pillars that earned evidence', () => {
+    const empty = computePillarScores(createInitialState());
+    expect(empty).toHaveLength(8);
+    expect(empty.every((pillar) => pillar.score >= 0 && pillar.score <= 100)).toBe(true);
+    expect(empty.filter((pillar) => pillar.score === 0).length).toBeGreaterThanOrEqual(6);
+
+    const role = getRole('fullstack-ai')!;
+    const lessons = getRoadmap(role.id)[0].lessonIds;
+    const progress = stateWith({
+      targetRoleId: role.id,
+      verifiedSkills: { typescript: 70, react: 70 },
+      completedLessons: lessons,
+    });
+    const scored = computePillarScores(progress);
+    const byId = Object.fromEntries(scored.map((pillar) => [pillar.id, pillar.score]));
+    expect(byId.discover).toBeGreaterThan(0);
+    expect(byId.learn).toBeGreaterThan(0);
+    expect(byId.jobs).toBe(0);
+  });
+
+  it('memoises readiness per immutable snapshot without altering results', () => {
+    const state = seededFullStack();
+    const first = computeReadiness(state);
+    const second = computeReadiness(state);
+    expect(second).toBe(first);
+    expect(second.overall).toBe(first.overall);
+
+    const hypothetical = computeReadiness(state, 'data-analyst');
+    expect(hypothetical).not.toBe(first);
+    expect(hypothetical.overall).toBe(computeReadiness(state, 'data-analyst').overall);
   });
 });
