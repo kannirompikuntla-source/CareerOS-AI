@@ -1,0 +1,14 @@
+{
+  "routes": [
+    { "path": "/", "title": "CareerOS Overview" },
+    { "path": "/discover", "title": "Discover" },
+    { "path": "/roadmap", "title": "Roadmap" },
+    { "path": "/learn", "title": "Learn & Upskill" },
+    { "path": "/build", "title": "Build & Showcase" },
+    { "path": "/opportunities", "title": "Opportunities" },
+    { "path": "/identity", "title": "Professional Identity" },
+    { "path": "/resume", "title": "Resume" },
+    { "path": "/jobs", "title": "Internships & Jobs" },
+    { "path": "/agent", "title": "AI Career Agent" }
+  ]
+}
