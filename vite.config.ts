@@ -39,6 +39,8 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 3000,
+    // Manus preview/published domains must be explicitly trusted.
+    allowedHosts: ['.manus.computer', '.manus.space'],
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:3001',

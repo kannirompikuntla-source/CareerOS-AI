@@ -1,3 +1,12 @@
+import { existsSync } from 'node:fs';
+
+try {
+  // Local development: pick up .env without extra dependencies (Node 20.12+).
+  if (existsSync('.env')) process.loadEnvFile('.env');
+} catch {
+  /* missing or malformed .env is not fatal */
+}
+
 const env = process.env;
 
 export const config = {
