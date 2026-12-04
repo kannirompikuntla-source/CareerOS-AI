@@ -7,6 +7,7 @@ import { cn } from '../lib/cn';
 import { PAGE_TITLES } from './nav';
 import { Icon } from './icons';
 import { Button, Modal, Pill, buttonClass } from './ui';
+import { AccountMenu } from './AccountMenu';
 
 export function TopBar({ onMenu }: { onMenu: () => void }) {
   const { state, readiness, trustOpen, setAgentOpen, setTrustOpen } = useCareer();
@@ -73,6 +74,8 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
         >
           Ask Agent
         </Button>
+
+        <AccountMenu />
 
         <button
           onClick={() => setResetOpen(true)}

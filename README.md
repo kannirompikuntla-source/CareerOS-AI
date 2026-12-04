@@ -58,13 +58,39 @@ snapshot is never scored twice while hypothetical "what if I switched role" comp
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:3000
-npm test        # 40/40 Vitest tests passing
-npm run build   # tsc --noEmit + production bundle
+pnpm dev        # http://localhost:3000 (Vite + Express API on :3001)
+npm test        # 43/43 Vitest tests passing
+npm run build   # app + server type-check, then production bundle
+npm start       # serve the production build (Express)
 ```
 
 Optional: set `VITE_GEMINI_API_KEY` to let the AI Career Agent answer with Gemini 2.0 Flash. Without a key the
 zero-latency deterministic engine answers from the same live telemetry.
+
+## Student accounts
+
+CareerOS now has real sign-in and sign-up. The React app is backed by an Express API (`server/`) and the managed
+MySQL database (`users` table), and every page except `/login` requires a session. Each student's CareerOS progress
+is stored under an isolated `localStorage` key (`careeros.state.v1.<userId>`).
+
+| Flow | How it works |
+| --- | --- |
+| Sign in | Google button or Manus account button on `/login` |
+| Sign up | "Sign up" tab, or first sign-in — the account is created on the server, then `/onboarding` collects name, university, degree, graduation year and target role |
+| Session | Signed HS256 JWT in the `webdev_app_session` cookie (HttpOnly, Secure, SameSite=None), 30-day expiry, `appId` checked against the project |
+| Manus login | Server-side authorization-code exchange with the Manus OAuth service; gateway-issued sessions are resolved through `GetUserInfoWithJwt` |
+| Google login | Google Identity Services ID token, verified server-side with `google-auth-library` against `GOOGLE_CLIENT_ID` |
+
+### Activating Google sign-in
+
+The Google button is already wired; it activates as soon as `GOOGLE_CLIENT_ID` is set in the server environment:
+
+1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID → Web application**.
+2. Authorized JavaScript origins: `https://8328-i51dvos3w5mvpvmdzjw2s-40099177.sg1.manus.computer` (Preview) and the published domain.
+3. Paste the Client ID into the deployment's `GOOGLE_CLIENT_ID` secret/environment variable and restart.
+
+Until then the sign-in page shows the Google button in a clearly-labelled "setup needed" state and Manus account
+login works normally.
 
 ## Security model
 
@@ -75,7 +101,8 @@ zero-latency deterministic engine answers from the same live telemetry.
 | Prompt-injection shield | 7 deterministic rules run before any model call; matches are blocked and logged |
 | State integrity | `generateStateChecksum()` over canonical JSON; tampered snapshots are discarded on hydration |
 | PII masking | Privacy Mode masks email/phone on the public profile and printable resume |
-| CSP | Strict `default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` |
+| Server sessions | HS256 JWT cookie validated on every request; OAuth `state` bound to a single-use HttpOnly nonce cookie; registration input sanitised server-side |
+| CSP | Strict `default-src 'self'`, `script-src 'self' https://accounts.google.com`, `frame-src https://accounts.google.com`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` |
 | Response headers | `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` via `<meta>` |
 | Rendering | No `dangerouslySetInnerHTML` anywhere; agent markdown is rendered as React nodes |
 | Dependencies | `npm audit` reports zero high or critical advisories |

@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
+import { RequireAuth } from './auth/RequireAuth';
 
 /**
  * Route-level code splitting: each of the eight pillars (plus overview and
@@ -18,11 +19,28 @@ const Identity = lazy(() => import('./pages/Identity').then((module) => ({ defau
 const Resume = lazy(() => import('./pages/Resume').then((module) => ({ default: module.Resume })));
 const Jobs = lazy(() => import('./pages/Jobs').then((module) => ({ default: module.Jobs })));
 const Agent = lazy(() => import('./pages/Agent').then((module) => ({ default: module.Agent })));
+const Login = lazy(() => import('./pages/Login').then((module) => ({ default: module.Login })));
+const Onboarding = lazy(() => import('./pages/Onboarding').then((module) => ({ default: module.Onboarding })));
 
 export function App() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/onboarding"
+        element={
+          <RequireAuth>
+            <Onboarding />
+          </RequireAuth>
+        }
+      />
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
         <Route path="/" element={<Dashboard />} />
         <Route path="/discover" element={<Discover />} />
         <Route path="/roadmap" element={<Roadmap />} />

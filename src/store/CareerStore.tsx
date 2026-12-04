@@ -40,6 +40,10 @@ import type {
 } from '../types';
 
 export const STORAGE_KEY = 'careeros.state.v1';
+
+/** Each signed-in student gets an isolated snapshot; anonymous use keeps the base key. */
+export const storageKeyFor = (userId?: string | null): string =>
+  userId ? `${STORAGE_KEY}.${userId}` : STORAGE_KEY;
 const SCHEMA = 1;
 
 const nowIso = (): string => new Date().toISOString();
@@ -104,11 +108,11 @@ const tamperEvent = (detail: string): SecurityEvent => ({
 });
 
 /** Loads persisted state, verifies its checksum and hardens every field. */
-export const hydrateState = (): HydrationResult => {
+export const hydrateState = (storageKey: string = STORAGE_KEY): HydrationResult => {
   const initial = createInitialState();
   let stored: string | null = null;
   try {
-    stored = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
+    stored = typeof localStorage !== 'undefined' ? localStorage.getItem(storageKey) : null;
   } catch {
     stored = null;
   }
@@ -217,9 +221,10 @@ const makeEvent = (
   blocked,
 });
 
-export function CareerProvider({ children }: { children: ReactNode }) {
+export function CareerProvider({ children, userId }: { children: ReactNode; userId?: string }) {
+  const storageKey = storageKeyFor(userId);
   const hydrated = useRef<HydrationResult | null>(null);
-  if (!hydrated.current) hydrated.current = hydrateState();
+  if (!hydrated.current) hydrated.current = hydrateState(storageKey);
 
   const [state, setState] = useState<CareerState>(hydrated.current.state);
   const [toasts, setToasts] = useState<Toast[]>(() =>
@@ -255,11 +260,11 @@ export function CareerProvider({ children }: { children: ReactNode }) {
         checksum: generateStateChecksum(snapshot),
         savedAt: nowIso(),
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+      localStorage.setItem(storageKey, JSON.stringify(envelope));
     } catch {
       /* storage may be unavailable (private mode); the app keeps working in memory */
     }
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     pendingState.current = state;
