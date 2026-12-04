@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { RequireAuth } from './auth/RequireAuth';
+import { RequireRole } from './auth/RequireRole';
 
 /**
  * Route-level code splitting: each of the eight pillars (plus overview and
@@ -21,6 +22,8 @@ const Jobs = lazy(() => import('./pages/Jobs').then((module) => ({ default: modu
 const Agent = lazy(() => import('./pages/Agent').then((module) => ({ default: module.Agent })));
 const Login = lazy(() => import('./pages/Login').then((module) => ({ default: module.Login })));
 const Onboarding = lazy(() => import('./pages/Onboarding').then((module) => ({ default: module.Onboarding })));
+const Mentor = lazy(() => import('./pages/Mentor').then((module) => ({ default: module.Mentor })));
+const Admin = lazy(() => import('./pages/Admin').then((module) => ({ default: module.Admin })));
 
 export function App() {
   return (
@@ -51,6 +54,22 @@ export function App() {
         <Route path="/resume" element={<Resume />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/agent" element={<Agent />} />
+        <Route
+          path="/mentor"
+          element={
+            <RequireRole roles={['mentor', 'admin']}>
+              <Mentor />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <RequireRole roles={['admin']}>
+              <Admin />
+            </RequireRole>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

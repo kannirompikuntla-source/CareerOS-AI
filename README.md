@@ -59,7 +59,7 @@ snapshot is never scored twice while hypothetical "what if I switched role" comp
 ```bash
 pnpm install
 pnpm dev        # http://localhost:3000 (Vite + Express API on :3001)
-npm test        # 43/43 Vitest tests passing
+npm test        # 46/46 Vitest tests passing
 npm run build   # app + server type-check, then production bundle
 npm start       # serve the production build (Express)
 ```
@@ -92,6 +92,35 @@ The Google button is already wired; it activates as soon as `GOOGLE_CLIENT_ID` i
 Until then the sign-in page shows the Google button in a clearly-labelled "setup needed" state and Manus account
 login works normally.
 
+## Roles and access control
+
+Every account has a role stored in the `users` table; the API re-checks it on each request and the UI only shows the
+areas a role can open.
+
+| Role | Access |
+| --- | --- |
+| `student` | All eight pillars, dashboard profile/preferences, resume and agent |
+| `mentor` | Everything a student sees, plus the read-only Mentor Console (`/mentor`) listing students, universities and chosen paths |
+| `admin` | Everything above, plus Administration (`/admin`): role assignment, account overview and backup management |
+
+Bootstrap rules: the first account created on an empty database becomes an administrator, and any email listed in the
+`ADMIN_EMAILS` environment variable (comma-separated) is promoted on sign-in. Administrators cannot remove their own
+admin role or demote the last remaining administrator.
+
+## Profile and career preferences
+
+The dashboard's **Student profile** card opens an editor for name, headline, university, degree, graduation year,
+location, bio and career-path preferences: target path, work mode (remote/hybrid/on-site), interests, preferred
+locations, minimum salary and relocation openness. Saving updates the account, recalibrates the CareerOS roadmap when
+the target path changes, and falls back to local editing when no backend is present.
+
+## Registration data backups
+
+The server runs a daily snapshot job (`server/backup.ts`): every 24 hours it writes all accounts — profile, role and
+preferences — into the `user_backups` table, prunes snapshots older than 30 days, and uses a MySQL advisory lock so
+overlapping instances never double-run. A snapshot is also taken on startup if the last one is older than 24 hours.
+Administrators can trigger a backup on demand and download any snapshot as JSON for offsite storage.
+
 ## Security model
 
 | Control | Implementation |
@@ -101,6 +130,8 @@ login works normally.
 | Prompt-injection shield | 7 deterministic rules run before any model call; matches are blocked and logged |
 | State integrity | `generateStateChecksum()` over canonical JSON; tampered snapshots are discarded on hydration |
 | PII masking | Privacy Mode masks email/phone on the public profile and printable resume |
+| RBAC | Role checked server-side on every mentor/admin route; self-demotion and last-admin removal blocked |
+| Backups | Daily registration snapshots with 30-day retention, advisory-lock guarded, admin-only JSON export |
 | Server sessions | HS256 JWT cookie validated on every request; OAuth `state` bound to a single-use HttpOnly nonce cookie; registration input sanitised server-side |
 | CSP | Strict `default-src 'self'`, `script-src 'self' https://accounts.google.com`, `frame-src https://accounts.google.com`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` |
 | Response headers | `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` via `<meta>` |

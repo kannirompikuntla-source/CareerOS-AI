@@ -3,7 +3,13 @@ import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import { config, SESSION_COOKIE, SESSION_TTL_SECONDS, STATE_COOKIE, cookieOptions } from './config.js';
-import { findUserById, findUserByOpenId, upsertUser, type StudentUser } from './db.js';
+import {
+  findUserById,
+  findUserByOpenId,
+  upsertUser,
+  type CareerPreferences,
+  type StudentUser,
+} from './db.js';
 
 export interface SessionPayload {
   appId: string;
@@ -184,8 +190,14 @@ export const toSafeUser = (user: StudentUser) => ({
   degree: user.degree,
   gradYear: user.gradYear,
   targetRole: user.targetRole,
+  headline: user.headline,
+  location: user.location,
+  bio: user.bio,
+  preferences: user.preferences,
+  role: user.role,
   provider: user.provider,
   registered: Boolean(user.university),
+  createdAt: user.createdAt,
 });
 
 export const readRegistration = (body: unknown) => {
@@ -197,5 +209,43 @@ export const readRegistration = (body: unknown) => {
     degree: sanitizeText(input.degree, 120),
     gradYear: Number.isFinite(gradYearRaw) && gradYearRaw >= 2000 && gradYearRaw <= 2100 ? Math.round(gradYearRaw) : null,
     targetRole: sanitizeText(input.targetRole, 64) || null,
+  };
+};
+
+const WORK_MODES: CareerPreferences['workMode'][] = ['remote', 'hybrid', 'onsite', 'any'];
+
+export const readProfile = (body: unknown) => {
+  const input = (body ?? {}) as Record<string, unknown>;
+  const preferencesRaw = (input.preferences ?? {}) as Record<string, unknown>;
+  const interests = Array.isArray(preferencesRaw.interests)
+    ? preferencesRaw.interests
+        .filter((item): item is string => typeof item === 'string')
+        .map((item) => sanitizeText(item, 40))
+        .filter(Boolean)
+        .slice(0, 12)
+    : [];
+  const workMode = WORK_MODES.includes(preferencesRaw.workMode as CareerPreferences['workMode'])
+    ? (preferencesRaw.workMode as CareerPreferences['workMode'])
+    : 'any';
+  const salary = Number(preferencesRaw.minSalary);
+  return {
+    name: sanitizeText(input.name, 120),
+    university: sanitizeText(input.university, 160),
+    degree: sanitizeText(input.degree, 120),
+    gradYear: (() => {
+      const year = Number(input.gradYear);
+      return Number.isFinite(year) && year >= 2000 && year <= 2100 ? Math.round(year) : null;
+    })(),
+    targetRole: sanitizeText(input.targetRole, 64) || null,
+    headline: sanitizeText(input.headline, 160),
+    location: sanitizeText(input.location, 120),
+    bio: sanitizeText(input.bio, 1200),
+    preferences: {
+      interests,
+      workMode,
+      preferredLocations: sanitizeText(preferencesRaw.preferredLocations, 200),
+      minSalary: Number.isFinite(salary) && salary > 0 ? Math.min(10_000_000, Math.round(salary)) : null,
+      openToRelocate: preferencesRaw.openToRelocate === true,
+    },
   };
 };

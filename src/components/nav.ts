@@ -29,4 +29,6 @@ export const PAGE_TITLES: Record<string, string> = {
   '/resume': 'Resume',
   '/jobs': 'Internships & Jobs',
   '/agent': 'AI Career Agent',
+  '/mentor': 'Mentor Console',
+  '/admin': 'Administration',
 };

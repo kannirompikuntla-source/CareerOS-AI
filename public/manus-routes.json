@@ -47,6 +47,14 @@
     {
       "path": "/agent",
       "title": "AI Career Agent"
+    },
+    {
+      "path": "/mentor",
+      "title": "Mentor Console"
+    },
+    {
+      "path": "/admin",
+      "title": "Administration"
     }
   ]
 }

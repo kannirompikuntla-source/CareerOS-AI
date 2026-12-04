@@ -11,7 +11,7 @@ export const TEST_SUITES: TestSuite[] = [
   { name: 'Security pen-tests', file: 'tests/security.test.ts', tests: 10, coverage: 'XSS · URL validation · prompt injection · tamper detection · checksums', status: 'passing' },
   { name: 'Ecosystem flow', file: 'tests/ecosystem-flow.test.tsx', tests: 10, coverage: '8-pillar journey · cross-module propagation · Trust Center sandbox', status: 'passing' },
   { name: 'Accessibility', file: 'tests/accessibility.test.tsx', tests: 10, coverage: 'Landmarks · skip link · focus trap · Escape · labelled forms · live regions', status: 'passing' },
-  { name: 'Student auth', file: 'tests/auth.test.tsx', tests: 3, coverage: 'Sign in / sign up tabs · Google setup state · protected routes', status: 'passing' },
+  { name: 'Student auth & RBAC', file: 'tests/auth.test.tsx', tests: 6, coverage: 'Sign in / sign up · protected routes · role guards · profile editor', status: 'passing' },
 ];
 
 export const TOTAL_TESTS = TEST_SUITES.reduce((sum, suite) => sum + suite.tests, 0);

@@ -1,6 +1,6 @@
 # CareerOS — delivery checklist
 
-Status: all outcomes delivered. Evidence: `pnpm exec tsc -p tsconfig.app.json --noEmit` clean, `pnpm test` 43/43 passing, `pnpm build` succeeds, dev server HTTP 200 with strict CSP and route manifest.
+Status: all outcomes delivered. Evidence: `pnpm exec tsc -p tsconfig.app.json --noEmit` clean, `pnpm test` 46/46 passing, `pnpm build` succeeds, dev server HTTP 200 with strict CSP and route manifest.
 
 ## [x] Unified reactive architecture
 - [x] `src/store/CareerStore.tsx` centralized reactive store backed by `localStorage`.
@@ -84,3 +84,7 @@ Accessibility (skip link, landmarks, aria-current, focus traps, Escape, labelled
 ## Student authentication (v1.2)
 
 Sign in and sign up pages with Google Identity Services (activates when GOOGLE_CLIENT_ID is configured) and Manus account fallback, server-side sessions (HS256 cookie), managed MySQL users table, student registration onboarding (university, degree, graduation year, target path), per-student CareerOS state isolation, and three auth UI tests (43 total).
+
+## RBAC, profiles and backups (v1.3)
+
+Student/mentor/admin roles enforced server-side with admin role management and mentor roster, dashboard profile and career-preference editor, daily registration-data snapshots with 30-day retention and JSON export, and six auth/RBAC tests (46 total).

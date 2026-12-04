@@ -7,6 +7,7 @@ import { PILLARS } from '../components/nav';
 import { Icon } from '../components/icons';
 import { ButtonLink, Pill, ProgressBar, ScoreRing, SectionHeading, Stat } from '../components/ui';
 import { cn } from '../lib/cn';
+import { ProfileSettings } from '../components/ProfileSettings';
 
 export function Dashboard() {
   const { state, readiness, pillars, setAgentOpen } = useCareer();
@@ -103,6 +104,8 @@ export function Dashboard() {
           tone="amber"
         />
       </div>
+
+      <ProfileSettings />
 
       <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
         <section className="panel flex flex-col p-5">

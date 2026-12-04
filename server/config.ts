@@ -9,6 +9,11 @@ export const config = {
   oauthApiUrl: env.MANUS_OAUTH_API_URL ?? '',
   jwtSecret: env.MANUS_JWT_SECRET ?? '',
   googleClientId: env.GOOGLE_CLIENT_ID ?? '',
+  adminEmails: (env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+  adminEmailsConfigured: Boolean(env.ADMIN_EMAILS && env.ADMIN_EMAILS.trim()),
 };
 
 export const SESSION_COOKIE = 'webdev_app_session';

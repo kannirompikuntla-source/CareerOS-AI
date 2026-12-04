@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { useCareer } from '../store/CareerStore';
 import { cn } from '../lib/cn';
 import { Icon } from './icons';
@@ -21,6 +22,8 @@ export function BrandMark({ size = 34 }: { size?: number }) {
 
 export function Sidebar({ mobileOpen, onNavigate }: { mobileOpen: boolean; onNavigate: () => void }) {
   const { pillars, readiness, state } = useCareer();
+  const { enabled, user } = useAuth();
+  const role = user?.role ?? 'student';
   const scoreFor = (id: string) => pillars.find((pillar) => pillar.id === id)?.score ?? 0;
   const done = state.completedLessons.length + state.completedMilestones.length + state.projects.length;
 
@@ -96,6 +99,44 @@ export function Sidebar({ mobileOpen, onNavigate }: { mobileOpen: boolean; onNav
               </NavLink>
             );
           })}
+          {enabled && (role === 'mentor' || role === 'admin') ? (
+            <NavLink
+              to="/mentor"
+              onClick={onNavigate}
+              aria-label="Mentor console"
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors',
+                  isActive ? 'bg-white/[0.07] text-white' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200',
+                )
+              }
+            >
+              <Icon name="users" size={16} />
+              <span className="flex-1">Mentor Console</span>
+              <span className="rounded bg-violet-glow/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#d5d0ff]">
+                {role}
+              </span>
+            </NavLink>
+          ) : null}
+          {enabled && role === 'admin' ? (
+            <NavLink
+              to="/admin"
+              onClick={onNavigate}
+              aria-label="Administration"
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-colors',
+                  isActive ? 'bg-white/[0.07] text-white' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200',
+                )
+              }
+            >
+              <Icon name="shield" size={16} />
+              <span className="flex-1">Administration</span>
+              <span className="rounded bg-amber-glow/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-amber-glow">
+                admin
+              </span>
+            </NavLink>
+          ) : null}
         </nav>
 
         <div className="border-t border-white/[0.07] p-3">

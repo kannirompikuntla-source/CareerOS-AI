@@ -3,12 +3,26 @@ import { fileURLToPath } from 'node:url';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import { config } from './config.js';
-import { ensureSchema, updateRegistration } from './db.js';
+import {
+  countAdmins,
+  createBackup,
+  ensureSchema,
+  findUserById,
+  getBackupPayload,
+  listBackups,
+  listUsers,
+  setUserRole,
+  updateProfile,
+  updateRegistration,
+  type Role,
+} from './db.js';
+import { startBackupScheduler } from './backup.js';
 import {
   authenticateRequest,
   buildManusAuthUrl,
   clearSessionCookie,
   handleManusCallback,
+  readProfile,
   readRegistration,
   setSessionCookie,
   toSafeUser,
@@ -139,6 +153,162 @@ app.post(
   }),
 );
 
+app.get(
+  '/api/users/me',
+  wrap(async (req, res) => {
+    const user = await authenticateRequest(req);
+    if (!user) {
+      res.status(401).json({ error: 'Not signed in.' });
+      return;
+    }
+    res.json({ user: toSafeUser(user) });
+  }),
+);
+
+app.patch(
+  '/api/users/me',
+  wrap(async (req, res) => {
+    const user = await authenticateRequest(req);
+    if (!user) {
+      res.status(401).json({ error: 'Not signed in.' });
+      return;
+    }
+    const profile = readProfile(req.body);
+    if (profile.name.length < 2) {
+      res.status(400).json({ error: 'Please enter your full name.' });
+      return;
+    }
+    if (profile.university.length < 2) {
+      res.status(400).json({ error: 'Please enter your university or college.' });
+      return;
+    }
+    const updated = await updateProfile(user.id, profile);
+    if (!updated) {
+      res.status(404).json({ error: 'Account not found.' });
+      return;
+    }
+    res.json({ user: toSafeUser(updated) });
+  }),
+);
+
+const requireRole = async (req: Request, roles: Role[]) => {
+  const user = await authenticateRequest(req);
+  if (!user) return { user: null, status: 401 as const, error: 'Not signed in.' };
+  if (!roles.includes(user.role)) return { user: null, status: 403 as const, error: 'You do not have access to this area.' };
+  return { user, status: 200 as const, error: null };
+};
+
+app.get(
+  '/api/mentor/students',
+  wrap(async (req, res) => {
+    const access = await requireRole(req, ['mentor', 'admin']);
+    if (!access.user) {
+      res.status(access.status).json({ error: access.error });
+      return;
+    }
+    const users = await listUsers(500);
+    res.json({ students: users.filter((user) => user.role === 'student').map(toSafeUser) });
+  }),
+);
+
+app.get(
+  '/api/admin/users',
+  wrap(async (req, res) => {
+    const access = await requireRole(req, ['admin']);
+    if (!access.user) {
+      res.status(access.status).json({ error: access.error });
+      return;
+    }
+    const users = await listUsers(500);
+    res.json({
+      users: users.map(toSafeUser),
+      counts: {
+        total: users.length,
+        students: users.filter((user) => user.role === 'student').length,
+        mentors: users.filter((user) => user.role === 'mentor').length,
+        admins: users.filter((user) => user.role === 'admin').length,
+      },
+    });
+  }),
+);
+
+app.patch(
+  '/api/admin/users/:id/role',
+  wrap(async (req, res) => {
+    const access = await requireRole(req, ['admin']);
+    if (!access.user) {
+      res.status(access.status).json({ error: access.error });
+      return;
+    }
+    const role = (req.body as { role?: unknown })?.role;
+    if (role !== 'student' && role !== 'mentor' && role !== 'admin') {
+      res.status(400).json({ error: 'Role must be student, mentor or admin.' });
+      return;
+    }
+    const targetId = String(req.params.id ?? '');
+    const target = await findUserById(targetId);
+    if (!target) {
+      res.status(404).json({ error: 'User not found.' });
+      return;
+    }
+    if (target.id === access.user.id && role !== 'admin') {
+      res.status(400).json({ error: 'You cannot remove your own administrator access.' });
+      return;
+    }
+    if (target.role === 'admin' && role !== 'admin' && (await countAdmins()) <= 1) {
+      res.status(400).json({ error: 'At least one administrator must remain.' });
+      return;
+    }
+    const updated = await setUserRole(target.id, role);
+    res.json({ user: updated ? toSafeUser(updated) : null });
+  }),
+);
+
+app.get(
+  '/api/admin/backups',
+  wrap(async (req, res) => {
+    const access = await requireRole(req, ['admin']);
+    if (!access.user) {
+      res.status(access.status).json({ error: access.error });
+      return;
+    }
+    const backups = await listBackups(30);
+    res.json({ backups, latest: backups[0] ?? null, retentionDays: 30 });
+  }),
+);
+
+app.post(
+  '/api/admin/backups/run',
+  wrap(async (req, res) => {
+    const access = await requireRole(req, ['admin']);
+    if (!access.user) {
+      res.status(access.status).json({ error: access.error });
+      return;
+    }
+    const backup = await createBackup('manual', access.user.email ?? access.user.id);
+    res.status(201).json({ backup });
+  }),
+);
+
+app.get(
+  '/api/admin/backups/:id/download',
+  wrap(async (req, res) => {
+    const access = await requireRole(req, ['admin']);
+    if (!access.user) {
+      res.status(access.status).json({ error: access.error });
+      return;
+    }
+    const backup = await getBackupPayload(String(req.params.id ?? ''));
+    if (!backup) {
+      res.status(404).json({ error: 'Backup not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', `attachment; filename="careeros-users-${backup.createdAt.slice(0, 10)}.json"`);
+    res.send(backup.payload);
+  }),
+);
+
 app.post('/api/auth/logout', (_req, res) => {
   clearSessionCookie(res);
   res.json({ ok: true });
@@ -170,6 +340,7 @@ const start = async () => {
   }
   app.listen(config.port, '0.0.0.0', () => {
     console.log(`[careeros] api listening on :${config.port}`);
+    startBackupScheduler();
   });
 };
 
