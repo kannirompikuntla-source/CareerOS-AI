@@ -83,6 +83,10 @@ is stored under an isolated `localStorage` key (`careeros.state.v1.<userId>`).
 
 ### Activating Google sign-in
 
+### Automated security audit
+
+`pnpm audit:security` (API must be running) mints short-lived student, mentor and admin accounts, then probes every privileged endpoint with anonymous, forged, tampered and expired sessions, injection payloads, oversized bodies and brute-force bursts. It reports pass/fail per check and cleans up after itself. Latest result: **37/37 passed** — see [SECURITY-AUDIT.md](SECURITY-AUDIT.md).
+
 The Google button is already wired; it activates as soon as `GOOGLE_CLIENT_ID` is set in the server environment:
 
 1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID → Web application**.

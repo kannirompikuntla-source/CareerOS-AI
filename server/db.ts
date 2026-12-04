@@ -397,3 +397,19 @@ export const withBackupLock = async <T>(work: () => Promise<T>): Promise<T | nul
     await query("SELECT RELEASE_LOCK('careeros_backup')");
   }
 };
+
+/**
+ * Ensures the instance always has an administrator when none is configured
+ * through ADMIN_EMAILS: the earliest registered account is promoted.
+ * Safe to run on every start; it is a no-op once an admin exists.
+ */
+export const ensureBootstrapAdmin = async (): Promise<string | null> => {
+  if (config.adminEmailsConfigured) return null;
+  if ((await countAdmins()) > 0) return null;
+  const [earliest] = await query<{ id: string; email: string | null }>(
+    'SELECT id, email FROM users ORDER BY created_at ASC LIMIT 1',
+  );
+  if (!earliest) return null;
+  await setUserRole(earliest.id, 'admin');
+  return earliest.email ?? earliest.id;
+};

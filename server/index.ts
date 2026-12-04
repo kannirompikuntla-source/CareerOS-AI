@@ -7,6 +7,7 @@ import {
   countAdmins,
   createBackup,
   ensureSchema,
+  ensureBootstrapAdmin,
   findUserById,
   getBackupPayload,
   listBackups,
@@ -17,6 +18,7 @@ import {
   type Role,
 } from './db.js';
 import { startBackupScheduler } from './backup.js';
+import { createRateLimiter } from './rateLimit.js';
 import {
   authenticateRequest,
   buildManusAuthUrl,
@@ -72,7 +74,14 @@ app.get(
   }),
 );
 
-app.get('/api/auth/manus/start', (req, res) => {
+const manusStartLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 });
+const signInLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many sign-in attempts. Please wait 15 minutes and try again.',
+});
+
+app.get('/api/auth/manus/start', manusStartLimiter, (req, res) => {
   const url = buildManusAuthUrl(req, res);
   if (!url) {
     res.status(503).json({ error: 'Manus sign-in is not configured for this environment.' });
@@ -100,6 +109,7 @@ app.get(
 
 app.post(
   '/api/auth/google',
+  signInLimiter,
   wrap(async (req, res) => {
     if (!config.googleClientId) {
       res.status(503).json({ error: 'Google sign-in is not configured yet.' });
@@ -320,8 +330,17 @@ app.use('/api', (_req, res) => {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 app.use((error: any, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('[careeros] request failed', error?.message ?? error);
   if (res.headersSent) return;
+  const status = Number(error?.status ?? error?.statusCode ?? 0);
+  if (error?.type === 'entity.too.large' || status === 413) {
+    res.status(413).json({ error: 'Request body is too large.' });
+    return;
+  }
+  if (error?.type === 'entity.parse.failed' || status === 400) {
+    res.status(400).json({ error: 'Request body could not be parsed.' });
+    return;
+  }
+  console.error('[careeros] request failed', error?.message ?? error);
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
@@ -335,6 +354,8 @@ const start = async () => {
   try {
     await ensureSchema();
     console.log('[careeros] user schema ready');
+    const promoted = await ensureBootstrapAdmin();
+    if (promoted) console.log(`[careeros] bootstrap administrator promoted: ${promoted}`);
   } catch (error) {
     console.error('[careeros] schema preparation failed', (error as Error).message);
   }
