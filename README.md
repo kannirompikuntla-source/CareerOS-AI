@@ -59,7 +59,7 @@ snapshot is never scored twice while hypothetical "what if I switched role" comp
 ```bash
 pnpm install
 pnpm dev        # http://localhost:3000 (Vite + Express API on :3001)
-npm test        # 46/46 Vitest tests passing
+npm test        # 49/49 Vitest tests passing
 npm run build   # app + server type-check, then production bundle
 npm start       # serve the production build (Express)
 ```
